@@ -6,7 +6,7 @@ import os
 
 app = FastAPI()
 
-# Base CORS (still needed)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -14,7 +14,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 🔥 EXPLICIT OPTIONS HANDLER (THIS IS THE KEY)
 @app.options("/api")
 async def options_api():
     return Response(
@@ -26,14 +25,13 @@ async def options_api():
         },
     )
 
-# Load telemetry data safely
 BASE_DIR = os.path.dirname(__file__)
 DATA_PATH = os.path.join(BASE_DIR, "q-vercel-latency.json")
 
 with open(DATA_PATH, "r") as f:
     data = json.load(f)
 
-@app.post("/api")
+@app.post("/")
 async def latency_metrics(request: Request):
     body = await request.json()
     regions = body["regions"]
@@ -63,7 +61,7 @@ async def latency_metrics(request: Request):
             "breaches": int((latencies > threshold).sum())
         }
 
-    # 🔥 ALSO ENSURE POST RESPONSE HAS CORS HEADER
+    
     return Response(
         content=json.dumps(result),
         media_type="application/json",
